@@ -40,7 +40,7 @@ impl MonkeyOperation {
 
         match operator {
             "+" => MonkeyOperation::Add(first, second),
-            "*" | _ => MonkeyOperation::Multiply(first, second),
+            _ => MonkeyOperation::Multiply(first, second),
         }
         // Operation: new = old + 2
     }
@@ -109,7 +109,7 @@ impl Monkey {
             }
         };
 
-        level = level / 3;
+        level /= 3;
         self.total_inspections += 1;
 
         let MonkeyCondition {

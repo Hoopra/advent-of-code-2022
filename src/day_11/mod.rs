@@ -45,7 +45,7 @@ pub fn solve_part_1() -> u32 {
 }
 
 pub fn solve_part_2() -> i32 {
-    let input = read_input("src/day_11/input.txt");
+    let _input = read_input("src/day_11/input.txt");
 
     0
 }
