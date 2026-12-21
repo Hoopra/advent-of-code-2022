@@ -159,9 +159,9 @@ impl Map2d {
         let vantage = self.tiles.get(&position).unwrap();
 
         let ranges = vec![
-            to_x_positions((0..x).into_iter().rev(), y),
+            to_x_positions((0..x).rev(), y),
             to_x_positions((x + 1)..(self.size_x + 1), y),
-            to_y_positions((0..y).into_iter().rev(), x),
+            to_y_positions((0..y).rev(), x),
             to_y_positions((y + 1)..(self.size_y + 1), x),
         ];
 
@@ -182,7 +182,7 @@ impl Map2d {
 
                 range_score
             })
-            .fold(1, |result, direction_score| result * direction_score)
+            .product()
     }
 
     pub fn best_scenic_score(&self) -> usize {

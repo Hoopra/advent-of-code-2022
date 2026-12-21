@@ -15,10 +15,7 @@ impl Instruction {
     }
 
     pub fn multiple_from_string(input: &str) -> Vec<Self> {
-        input
-            .lines()
-            .map(|line| Instruction::from_string(line))
-            .collect()
+        input.lines().map(Instruction::from_string).collect()
     }
 }
 
@@ -74,9 +71,8 @@ impl Program {
         let mut record_at = record_times.next();
 
         for instruction in instructions {
-            match record_at {
-                None => break,
-                _ => {}
+            if record_at.is_none() {
+                break;
             }
 
             let recording = self.execute_instruction(instruction, record_at.unwrap());

@@ -2,9 +2,9 @@ use crate::util::{read_input, split_string};
 
 fn find_group_badge(input: &str) -> char {
     let mut lines = input.lines();
-    let first_line = lines.nth(0).unwrap();
-    let second_line = lines.nth(0).unwrap();
-    let third_line = lines.nth(0).unwrap();
+    let first_line = lines.next().unwrap();
+    let second_line = lines.next().unwrap();
+    let third_line = lines.next().unwrap();
 
     first_line
         .chars()
@@ -38,16 +38,13 @@ fn item_priority(c: &char) -> usize {
 fn duplicate_item_priority(input: &str) -> usize {
     let duplicated = find_compartment_duplicates(input);
 
-    duplicated.iter().map(|c| item_priority(c)).sum()
+    duplicated.iter().map(item_priority).sum()
 }
 
 pub fn solve_part_1() -> usize {
     let input = read_input("src/day_03/input.txt");
 
-    input
-        .lines()
-        .map(|line| duplicate_item_priority(line))
-        .sum()
+    input.lines().map(duplicate_item_priority).sum()
 }
 
 pub fn solve_part_2() -> usize {

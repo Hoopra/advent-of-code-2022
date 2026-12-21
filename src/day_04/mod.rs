@@ -28,7 +28,7 @@ fn decompose_range(input: &str) -> Range {
     let result: Vec<&str> = input.split('-').collect();
 
     Range {
-        lower: result.get(0).unwrap().parse().unwrap(),
+        lower: result.first().unwrap().parse().unwrap(),
         upper: result.get(1).unwrap().parse().unwrap(),
     }
 }
@@ -37,7 +37,7 @@ fn find_ranges(input: &str) -> (Range, Range) {
     let result: Vec<&str> = input.split(',').collect();
 
     (
-        decompose_range(result.get(0).unwrap()),
+        decompose_range(result.first().unwrap()),
         decompose_range(result.get(1).unwrap()),
     )
 }
@@ -71,19 +71,13 @@ fn ranges_partially_overlap(input: &str) -> Option<()> {
 pub fn solve_part_1() -> usize {
     let input = read_input("src/day_04/input.txt");
 
-    input
-        .lines()
-        .filter_map(|line| ranges_fully_overlap(line))
-        .count()
+    input.lines().filter_map(ranges_fully_overlap).count()
 }
 
 pub fn solve_part_2() -> usize {
     let input = read_input("src/day_04/input.txt");
 
-    input
-        .lines()
-        .filter_map(|line| ranges_partially_overlap(line))
-        .count()
+    input.lines().filter_map(ranges_partially_overlap).count()
 }
 
 #[cfg(test)]

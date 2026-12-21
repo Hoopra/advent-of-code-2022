@@ -121,7 +121,7 @@ pub fn parse_terminal_output(output: &str) -> HashMap<String, Directory> {
 pub fn list_directories_by_size(directories: &HashMap<String, Directory>) -> HashMap<String, u32> {
     let mut result = HashMap::new();
 
-    directories.values().into_iter().for_each(|directory| {
+    directories.values().for_each(|directory| {
         let size = directory.total_size(directories);
 
         result.insert(directory.name.clone(), size);

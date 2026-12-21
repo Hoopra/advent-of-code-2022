@@ -10,7 +10,7 @@ impl GameMove {
         match input {
             "A" | "X" => Self::Rock,
             "B" | "Y" => Self::Paper,
-            "C" | "Z" | _ => Self::Scissors,
+            _ => Self::Scissors,
         }
     }
 
@@ -25,7 +25,7 @@ impl GameMove {
             // draw
             "Y" => opponent_move.clone(),
             // win
-            "Z" | _ => match opponent_move {
+            _ => match opponent_move {
                 GameMove::Rock => GameMove::Paper,
                 GameMove::Paper => GameMove::Scissors,
                 GameMove::Scissors => GameMove::Rock,

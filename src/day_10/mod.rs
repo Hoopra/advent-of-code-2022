@@ -5,7 +5,7 @@ use program::{Instruction, Program};
 
 fn record_program_execution_from_input(input: &str) -> i32 {
     let mut program = Program::new();
-    let instructions = Instruction::multiple_from_string(&input);
+    let instructions = Instruction::multiple_from_string(input);
     let record_times = [20, 60, 100, 140, 180, 220];
 
     let recordings = program.record_execution(&instructions, &record_times);
@@ -25,7 +25,7 @@ pub fn solve_part_1() -> i32 {
 
 fn draw_crt_from_input(input: &str) -> String {
     let mut program = Program::new();
-    let instructions = Instruction::multiple_from_string(&input);
+    let instructions = Instruction::multiple_from_string(input);
 
     program.draw_crt(&instructions)
 }

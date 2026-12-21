@@ -39,8 +39,8 @@ fn calculate_position_difference(x_head: &isize, x_tail: &isize) -> (isize, isiz
 
 fn minimise_distance_step(difference_abs: isize, direction: isize, is_diagonal: bool) -> isize {
     match difference_abs {
-        2 => 1 * direction,
-        1 if is_diagonal => 1 * direction,
+        2 => direction,
+        1 if is_diagonal => direction,
         _ => 0,
     }
 }
@@ -69,7 +69,7 @@ impl Rope {
 
     fn move_head(&mut self, direction: &Direction, steps: isize) {
         for _ in 0..steps {
-            self.move_head_once(&direction);
+            self.move_head_once(direction);
             self.move_tail_once();
         }
     }
@@ -91,7 +91,7 @@ impl Rope {
         for tail_position in &self.tail_positions {
             let next = new_tail.last().unwrap_or(&self.head_position);
 
-            let new_tail_position = minimise_distance_between(next, &tail_position);
+            let new_tail_position = minimise_distance_between(next, tail_position);
             new_tail.push(new_tail_position);
         }
 
@@ -108,14 +108,14 @@ pub fn parse_steps(input: &str) -> Vec<(Direction, isize)> {
         .map(|line| {
             let mut components = line.split(" ");
 
-            let direction = match components.nth(0).unwrap() {
+            let direction = match components.next().unwrap() {
                 "L" => Direction::Left,
                 "R" => Direction::Right,
                 "U" => Direction::Up,
                 _ => Direction::Down,
             };
 
-            let steps = components.nth(0).unwrap().parse().unwrap();
+            let steps = components.next().unwrap().parse().unwrap();
 
             (direction, steps)
         })

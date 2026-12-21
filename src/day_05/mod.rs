@@ -39,16 +39,13 @@ fn parse_input(input: &str) -> (CrateArrangement, Vec<Procedure>) {
 
     let arrangement = CrateArrangement::from_string(arrangement_text);
 
-    let procedures: Vec<Procedure> = procedure_text
-        .lines()
-        .map(|l| Procedure::from_string(l))
-        .collect();
+    let procedures: Vec<Procedure> = procedure_text.lines().map(Procedure::from_string).collect();
 
     (arrangement, procedures)
 }
 
 fn determine_top_boxes_after_procedures(input: &str) -> String {
-    let (mut arrangement, procedures) = parse_input(&input);
+    let (mut arrangement, procedures) = parse_input(input);
 
     for procedure in procedures {
         arrangement.move_boxes(procedure.from, procedure.to, procedure.count);
@@ -64,7 +61,7 @@ pub fn solve_part_1() -> String {
 }
 
 fn determine_top_boxes_after_procedures_multiple(input: &str) -> String {
-    let (mut arrangement, procedures) = parse_input(&input);
+    let (mut arrangement, procedures) = parse_input(input);
 
     for procedure in procedures {
         arrangement.move_multiple_boxes(procedure.from, procedure.to, procedure.count);

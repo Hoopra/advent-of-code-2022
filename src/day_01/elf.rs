@@ -18,12 +18,12 @@ impl Elf {
 
 impl PartialOrd for Elf {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-        Some(self.total.cmp(&other.total))
+        Some(self.cmp(other))
     }
 }
 
 impl Ord for Elf {
     fn cmp(&self, other: &Self) -> Ordering {
-        self.partial_cmp(other).unwrap()
+        self.total.cmp(&other.total)
     }
 }

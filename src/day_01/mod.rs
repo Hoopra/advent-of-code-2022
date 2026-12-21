@@ -18,10 +18,7 @@ pub fn solve_part_1() -> u32 {
 }
 
 fn find_most_elf_calories(input: &str, take: usize) -> u32 {
-    let mut elves: Vec<Elf> = input
-        .split("\n\n")
-        .map(|input| Elf::from_string(input))
-        .collect();
+    let mut elves: Vec<Elf> = input.split("\n\n").map(Elf::from_string).collect();
 
     elves.sort();
 
