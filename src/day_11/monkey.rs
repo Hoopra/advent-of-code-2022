@@ -40,9 +40,8 @@ impl MonkeyOperation {
 
         match operator {
             "+" => MonkeyOperation::Add(first, second),
-            "*" | _ => MonkeyOperation::Multiply(first, second),
+            _ => MonkeyOperation::Multiply(first, second),
         }
-        // Operation: new = old + 2
     }
 }
 
@@ -149,6 +148,11 @@ impl Monkey {
 
     pub fn add_item(&mut self, item: i32) {
         self.items.push(item);
+    }
+
+    #[cfg(test)]
+    pub fn held_items(&self) -> &Vec<i32> {
+        &self.items
     }
 }
 
