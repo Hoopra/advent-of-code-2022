@@ -1,6 +1,6 @@
-use std::collections::HashMap;
+use std::cmp::Ordering;
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, PartialOrd, Eq, Ord)]
 enum Value {
     Old,
     Constant(i32),
@@ -24,7 +24,7 @@ impl Value {
     }
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, PartialOrd, Eq, Ord)]
 enum MonkeyOperation {
     Add(Value, Value),
     Multiply(Value, Value),
@@ -40,13 +40,13 @@ impl MonkeyOperation {
 
         match operator {
             "+" => MonkeyOperation::Add(first, second),
-            _ => MonkeyOperation::Multiply(first, second),
+            "*" | _ => MonkeyOperation::Multiply(first, second),
         }
         // Operation: new = old + 2
     }
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, PartialOrd, Eq, Ord)]
 pub struct MonkeyCondition {
     divisible_test: i32,
     false_recipient: usize,
@@ -63,12 +63,24 @@ impl MonkeyCondition {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct Monkey {
     items: Vec<i32>,
     operation: MonkeyOperation,
     test: MonkeyCondition,
     pub total_inspections: u32,
+}
+
+impl PartialOrd for Monkey {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Monkey {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.total_inspections.cmp(&self.total_inspections)
+    }
 }
 
 impl Monkey {
@@ -124,12 +136,12 @@ impl Monkey {
         }
     }
 
-    pub fn inspect_items(&mut self) -> HashMap<usize, i32> {
-        let mut result = HashMap::new();
+    pub fn inspect_items(&mut self) -> Vec<(usize, i32)> {
+        let mut result = vec![];
 
         for _ in 0..self.items.len() {
             let passed = self.inspect_item();
-            result.insert(passed.0, passed.1);
+            result.push(passed);
         }
 
         result
@@ -137,10 +149,6 @@ impl Monkey {
 
     pub fn add_item(&mut self, item: i32) {
         self.items.push(item);
-    }
-
-    pub fn count_items(&self) -> usize {
-        self.items.len()
     }
 }
 

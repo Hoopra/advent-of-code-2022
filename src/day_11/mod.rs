@@ -11,30 +11,26 @@ fn simulate_monkey_rounds_from_input(input: &str, rounds: u32) -> u32 {
         .map(|(index, text)| (index, Monkey::from_text(text)))
         .collect();
 
+    let mut passed = vec![];
+
     for _ in 0..rounds {
-        for index in 0..monkeys.len() {
-            let monkey = monkeys.get_mut(&index).unwrap();
+        for i in 0..monkeys.len() {
+            let monkey = monkeys.get_mut(&i).unwrap();
+            passed.append(&mut monkey.inspect_items());
 
-            let passed = monkey.inspect_items();
-
-            for (i, passed_item) in passed {
+            while let Some((i, passed_item)) = passed.pop() {
                 let monkey = monkeys.get_mut(&i).unwrap();
                 monkey.add_item(passed_item);
             }
         }
-
-        monkeys.iter().for_each(|(num, monkey)| {
-            println!(
-                "monkey {} inspections: {}, items: {}",
-                num,
-                monkey.total_inspections,
-                monkey.count_items()
-            );
-        });
     }
 
+    let mut monkeys: Vec<&Monkey> = monkeys.values().collect();
+    monkeys.sort();
+
     monkeys
-        .values()
+        .iter()
+        .take(2)
         .fold(1, |result, monkey| result * monkey.total_inspections)
 }
 
@@ -58,7 +54,7 @@ mod tests {
     fn simulates_1_monkey_round_from_input() {
         let input = "Monkey 0:\nStarting items: 79, 98\nOperation: new = old * 19\nTest: divisible by 23\nIf true: throw to monkey 2\nIf false: throw to monkey 3\n\nMonkey 1:\nStarting items: 54, 65, 75, 74\nOperation: new = old + 6\nTest: divisible by 19\nIf true: throw to monkey 2\nIf false: throw to monkey 0\n\nMonkey 2:\nStarting items: 79, 60, 97\nOperation: new = old * old\nTest: divisible by 13\nIf true: throw to monkey 1\nIf false: throw to monkey 3\n\nMonkey 3:\nStarting items: 74\nOperation: new = old + 3\nTest: divisible by 17\nIf true: throw to monkey 0\nIf false: throw to monkey 1";
 
-        let result = simulate_monkey_rounds_from_input(input, 1);
+        let result = simulate_monkey_rounds_from_input(input, 20);
         assert_eq!(result, 10605);
     }
 }
