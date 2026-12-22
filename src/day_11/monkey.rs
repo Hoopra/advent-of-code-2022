@@ -178,10 +178,12 @@ mod tests {
         let monkey = Monkey::from_text(input);
 
         assert_eq!(monkey.items, vec![71, 55, 82]);
+
         assert_eq!(
             monkey.operation,
             MonkeyOperation::Add(Value::Old, Value::Constant(2))
         );
+
         assert_eq!(
             monkey.test,
             MonkeyCondition {

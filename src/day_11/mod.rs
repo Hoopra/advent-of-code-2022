@@ -1,8 +1,7 @@
 mod monkey;
 
-use std::collections::HashMap;
-
 use crate::{day_11::monkey::Monkey, util::read_input};
+use std::collections::HashMap;
 
 fn monkey_state_after_rounds(input: &str, rounds: u32) -> HashMap<usize, Monkey> {
     let mut monkeys: HashMap<usize, Monkey> = input

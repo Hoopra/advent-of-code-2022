@@ -8,4 +8,7 @@
       "editor.defaultFormatter": "rust-lang.rust-analyzer",
       "editor.tabSize": 4
     },
+    "[markdown]": {
+      "editor.formatOnSave": false,
+    }
   }
