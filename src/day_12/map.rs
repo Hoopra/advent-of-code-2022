@@ -50,20 +50,52 @@ impl Map {
     }
 }
 
-fn adjacent_positions(position: &Position) -> Vec<Position> {
-    let (x, y) = *position;
+type StepsMap = HashMap<Position, usize>;
 
-    let mut result = vec![(x + 1, y), (x, y + 1)];
+fn dijkstra(
+    start: &Position,
+    end: &Position,
+    find_adjacent: impl Fn(&Position) -> Vec<Position>,
+    steps: Option<&mut StepsMap>,
+) -> Option<usize> {
+    let entry = QueueEntry::new(*start, 0);
+    let mut queue = BinaryHeap::from([entry]);
 
-    if x > 0 {
-        result.push((x - 1, y));
+    let steps = match steps {
+        Some(steps) => steps,
+        None => &mut HashMap::new(),
+    };
+
+    steps.insert(*start, 0);
+
+    let mut came_from: HashMap<Position, Position> = HashMap::new();
+
+    while let Some(entry) = queue.pop() {
+        let current = entry.position;
+
+        for next in find_adjacent(&current) {
+            let current_best = steps.get(&next).unwrap_or(&usize::MAX);
+            let previous_score = steps.get(&current).unwrap_or(&usize::MAX);
+
+            let new_score = previous_score + 1;
+
+            if &new_score >= current_best {
+                continue;
+            }
+
+            steps.insert(next, new_score);
+            came_from.insert(next, current);
+
+            if &next == end {
+                return Some(new_score);
+            }
+
+            let entry = QueueEntry::new(next, new_score);
+            queue.push(entry);
+        }
     }
 
-    if y > 0 {
-        result.push((x, y - 1));
-    }
-
-    result
+    None
 }
 
 impl Map {
@@ -81,45 +113,62 @@ impl Map {
         from_elevation > to_elevation || to_elevation - from_elevation <= 1
     }
 
-    pub fn least_steps(&self) -> Option<usize> {
-        let Map { start, end, .. } = self;
+    fn adjacent_positions(&self, position: &Position) -> Vec<Position> {
+        let (x, y) = *position;
 
-        let entry = QueueEntry::new(*start, 0);
-        let mut queue = BinaryHeap::from([entry]);
+        let mut result = vec![(x + 1, y), (x, y + 1)];
 
-        let mut steps: HashMap<Position, usize> = HashMap::from([(*start, 0)]);
-        let mut came_from: HashMap<Position, Position> = HashMap::new();
-
-        while let Some(entry) = queue.pop() {
-            let current = entry.position;
-
-            for next in adjacent_positions(&current) {
-                if !self.can_move(&current, &next) {
-                    continue;
-                }
-
-                let current_best = steps.get(&next).unwrap_or(&usize::MAX);
-                let previous_score = steps.get(&current).unwrap_or(&usize::MAX);
-
-                let new_score = previous_score + 1;
-
-                if &new_score >= current_best {
-                    continue;
-                }
-
-                steps.insert(next, new_score);
-                came_from.insert(next, current);
-
-                if &next == end {
-                    return Some(new_score);
-                }
-
-                let entry = QueueEntry::new(next, new_score);
-                queue.push(entry);
-            }
+        if x > 0 {
+            result.push((x - 1, y));
         }
 
-        None
+        if y > 0 {
+            result.push((x, y - 1));
+        }
+
+        result
+            .into_iter()
+            .filter(|other| self.can_move(position, other))
+            .collect()
+    }
+
+    pub fn least_steps_to_end(&self, steps: Option<&mut StepsMap>) -> Option<usize> {
+        let Map { start, end, .. } = self;
+
+        dijkstra(
+            start,
+            end,
+            |position| self.adjacent_positions(position),
+            steps,
+        )
+    }
+
+    pub fn least_steps_to_lowest_elevation(&self) -> Option<usize> {
+        let mut cache: StepsMap = HashMap::new();
+
+        let result = self.least_steps_to_end(Some(&mut cache));
+
+        if result.is_none() {
+            return None;
+        }
+
+        cache
+            .into_iter()
+            .filter_map(|(position, _)| {
+                let elevation = self.tiles.get(&position).unwrap();
+
+                if elevation != &0 {
+                    return None;
+                }
+
+                dijkstra(
+                    &position,
+                    &self.end,
+                    |position| self.adjacent_positions(position),
+                    None,
+                )
+            })
+            .min()
     }
 }
 
@@ -128,10 +177,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn finds_least_steps() {
+    fn finds_least_steps_start_to_end() {
         let input = "Sabqponm\nabcryxxl\naccszExk\nacctuvwj\nabdefghi";
 
         let map = Map::from_string(input);
-        assert_eq!(map.least_steps(), Some(31));
+        assert_eq!(map.least_steps_to_end(None).unwrap(), 31);
+    }
+
+    #[test]
+    fn finds_least_steps_end_to_lowest() {
+        let input = "Sabqponm\nabcryxxl\naccszExk\nacctuvwj\nabdefghi";
+
+        let map = Map::from_string(input);
+        assert_eq!(map.least_steps_to_lowest_elevation(), Some(29));
     }
 }
